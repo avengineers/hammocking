@@ -343,6 +343,20 @@ class TestMockupWriter:
         writer = MockupWriter(suffix=suffix)
         assert writer.create_out_filename(filename) == expected_name
 
+    def test_add_header_writes_posix_path(self) -> None:
+        """libclang on Windows joins include folder and header name with a backslash."""
+        writer = MockupWriter()
+        writer.add_header("C:/project/rte/src\\rte.h")
+        mockup = writer.get_mockup("mockup.h")
+        assert '#include "C:/project/rte/src/rte.h"' in mockup
+        assert "\\" not in mockup
+
+    def test_add_header_merges_paths_differing_in_slashes(self) -> None:
+        writer = MockupWriter()
+        writer.add_header("C:/project/rte/src\\rte.h")
+        writer.add_header("C:/project/rte/src/rte.h")
+        assert writer.headers == ["C:/project/rte/src/rte.h"]
+
     def test_add_header(self):
         writer = MockupWriter()
         writer.add_header("y.h")
@@ -675,6 +689,34 @@ extern void foo();
         assert hammock.done
         assert len(hammock.writer.variables) == 0
         assert len(hammock.writer.functions) == 0
+
+    def test_parse_skips_symbol_in_excluded_path_given_with_backslashes(self) -> None:
+        """An exclude path shall match regardless of the slash direction."""
+        hammock = Hammock(symbols={"a_get_y2", "a_y1"}, cmd_args=["-Itests/data/mini_c_test/includes", "-x", "c"])
+        hammock.add_excludes(["tests\\data\\mini_c_test\\includes"])
+        hammock.parse(Path("tests/data/mini_c_test/b.c"))
+        assert hammock.done
+        assert len(hammock.writer.variables) == 0
+        assert len(hammock.writer.functions) == 0
+
+    def test_parse_makes_header_next_to_source_absolute(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """libclang reports a header next to a relative source as ./c.h, on Windows as .\\c.h; both shall become absolute."""
+        (tmp_path / "c.h").write_text("extern int c_u1;\n")
+        (tmp_path / "b.c").write_text('#include "c.h"\n')
+        monkeypatch.chdir(tmp_path)
+        hammock = Hammock(symbols={"c_u1"}, cmd_args=["-x", "c"])
+        hammock.parse(Path("b.c"))
+        assert hammock.writer.headers == [(tmp_path / "c.h").as_posix()]
+
+    def test_parse_resolves_dot_include_folder_against_working_directory(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """With -I. libclang reports ./rte.h, on Windows .\\rte.h, relative to the working directory, not to the folder of the source."""
+        (tmp_path / "rte.h").write_text("extern int rte_u1;\n")
+        (tmp_path / "src").mkdir()
+        (tmp_path / "src" / "b.c").write_text('#include "rte.h"\n')
+        monkeypatch.chdir(tmp_path)
+        hammock = Hammock(symbols={"rte_u1"}, cmd_args=["-I.", "-x", "c"])
+        hammock.parse(Path("src/b.c"))
+        assert hammock.writer.headers == [(tmp_path / "rte.h").as_posix()]
 
 
 class TestConfigReader:
