@@ -23,6 +23,11 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from py_app_dev.core.subprocess import SubprocessExecutor
 
 
+def posix_path(path: str) -> str:
+    """Use forward slashes only; libclang on Windows joins include folder and file name with a backslash."""
+    return path.replace("\\", "/")
+
+
 @dataclass
 class HammockIni(DataClassDictMixin):
     """Configuration for Hammock Ini File"""
@@ -307,6 +312,7 @@ class MockupWriter:
 
     def add_header(self, name: str) -> None:
         """Add a header to be included in mockup"""
+        name = posix_path(name)
         if name not in self.headers:
             self.headers.append(name)
 
@@ -352,7 +358,7 @@ class Hammock:
         self.ignore_symbols_outside_project = ignore_symbols_outside_project
 
     def add_excludes(self, paths: Iterable[str]) -> None:
-        self.exclude_paths.extend(paths)
+        self.exclude_paths.extend(posix_path(path) for path in paths)
 
     def read(self, sources: list[Path]) -> None:
         for source in sources:
@@ -385,12 +391,10 @@ class Hammock:
         if issubclass(type(input), Path):
             # Read a path
             parseOpts["path"] = input
-            basepath = Path(input).parent.absolute()
         else:
             # Interpret a string as content of the file
             parseOpts["path"] = "~.c"
             parseOpts["unsaved_files"] = [("~.c", input)]
-            basepath = Path.cwd()
 
         self.logger.debug(f"Symbols to be mocked: {self.symbols}")
         translation_unit = Index.create(excludeDecls=True).parse(**parseOpts)
@@ -398,16 +402,17 @@ class Hammock:
         self.logger.debug(f"Command arguments: {parseOpts['args']}")
         for child in self.iter_children(translation_unit.cursor):
             if child.spelling in self.symbols:
-                if any(child.location.file.name.startswith(prefix) for prefix in self.exclude_paths):
+                if any(posix_path(child.location.file.name).startswith(prefix) for prefix in self.exclude_paths):
                     self.logger.info(f"Skipping symbol {child.spelling} due to exclude path: {child.location.file}")
                 elif self.ignore_symbols_outside_project and self.project_root_dir and self.project_root_dir.resolve() not in Path(child.location.file.name).resolve().parents:
                     self.logger.info(f"Skipping symbol {child.spelling} because it is not in the project: {child.location.file}")
                 else:
                     in_header = child.location.file.name != translation_unit.spelling
                     if in_header:
-                        headerpath = child.location.file.name
+                        headerpath = posix_path(child.location.file.name)
                         if headerpath.startswith("./"):
-                            headerpath = (basepath / headerpath[2:]).as_posix()
+                            # libclang writes ./ for the include folder ".", which is the working directory
+                            headerpath = Path(headerpath).absolute().as_posix()
                         self.writer.add_header(headerpath)
                         self.logger.info(f"Symbol {child.spelling} found in header file: {headerpath}")
                     else:
