@@ -5,7 +5,7 @@ description = "Create mocks for c-code automatically"
 authors = [{ name = "Avengineers", email = "karsten.guenther@kamg.de" }]
 license = { text = "MIT" }
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.11,<3.14"
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
@@ -13,7 +13,7 @@ classifiers = [
     "Operating System :: OS Independent",
     "Topic :: Software Development :: Libraries",
 ]
-dependencies = ["py-app-dev>=2.7,<3", "libclang>=18.0,<19", "jinja2>=3.1.2,<4"]
+dependencies = ["py-app-dev>=2.23.2,<3", "libclang>=18.0,<19", "jinja2>=3.1.2,<4"]
 
 [project.urls]
 Repository = "https://github.com/avengineers/hammocking"
@@ -108,7 +108,7 @@ exclude_lines = [
 ]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 220
 lint.ignore = [
     "D203", # 1 blank line required before class docstring
