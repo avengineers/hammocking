@@ -1,6 +1,25 @@
 # CHANGELOG
 
 
+## v1.0.3 (2026-12-03)
+
+### Bug Fixes
+
+- **deps**: Require py-app-dev 2.23.2 and Python 3.11
+  ([`e0e7803`](https://github.com/avengineers/hammocking/commit/e0e78031c816b7f226cd4fe0bfe35264bfd21f51))
+
+Scoop v0.6.0 names the manifest in each app version folder scoop-manifest.json instead of
+  manifest.json (ScoopInstaller/Scoop#6732). py-app-dev before 2.23.2 finds installed apps only by
+  manifest.json, so the pypeline step ScoopInstall fails on a fresh Windows CI runner with "Could
+  not find any version of 'mingw-winlibs-llvm-ucrt'". py-app-dev 2.23.2 reads scoop-manifest.json
+  too, so no bridge in build.ps1 is needed.
+
+py-app-dev 2.23.2 requires Python 3.11 or later, so hammocking drops Python 3.10 and moves the ruff
+  target to py311.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v1.0.2 (2026-04-28)
 
 ### Bug Fixes
