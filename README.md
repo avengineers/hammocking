@@ -67,7 +67,7 @@ The container comes with Python 3.13, uv, clang, llvm, cmake, and ninja-build.
 
 #### Prerequisites
 
-- Python 3.10 or higher (3.13 recommended)
+- Python 3.11 or higher (3.13 recommended)
 - Git
 
 Optional, for integration tests:

@@ -28,7 +28,7 @@ src/hammocking/
 
 ## Tech Stack
 
-- **Language:** Python >=3.10, <3.14 (3.13 recommended)
+- **Language:** Python >=3.11, <3.14 (3.13 recommended)
 - **Package Manager:** uv
 - **Key dependencies:** libclang (C parsing), Jinja2 (templating), py-app-dev (subprocess), mashumaro (serialization)
 - **Testing:** pytest + pytest-cov
@@ -57,7 +57,7 @@ On Windows: `.\build.ps1`
 
 ## Code Conventions
 
-- **Style:** ruff with line-length 220, target Python 3.10
+- **Style:** ruff with line-length 220, target Python 3.11
 - **Type checking:** mypy strict (`disallow_untyped_defs`, `disallow_any_generics`)
 - **Formatting:** 4-space indentation, UTF-8, LF line endings (`.editorconfig`)
 - **Imports:** isort via ruff (first-party: `hammocking`, `tests`)
