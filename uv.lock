@@ -666,7 +666,7 @@ wheels = [
 
 [[package]]
 name = "hammocking"
-version = "1.0.3"
+version = "1.0.4"
 source = { editable = "." }
 dependencies = [
     { name = "jinja2" },

@@ -1,6 +1,28 @@
 # CHANGELOG
 
 
+## v1.0.4 (2026-12-04)
+
+### Bug Fixes
+
+- Write posix header paths in mockups
+  ([`91e8e1a`](https://github.com/avengineers/hammocking/commit/91e8e1a32e827be4ae2ff6dcb93543c6f1cc0155))
+
+libclang on Windows joins the include folder and the header name with a backslash, so generated
+  mockups contained includes like "C:/project/rte/src\rte.h". A backslash in an #include name is
+  undefined behaviour in C.
+
+Normalise every path to forward slashes with a new posix_path() helper: - headers added to the
+  mockup, which also merges headers that differ only in slash direction - both sides of the
+  exclude_paths prefix check, so an exclude path written with backslashes matches - the "./" check
+  in Hammock.parse, which never fired on Windows because libclang reports ".\c.h" there; such
+  headers now become absolute as on Linux
+
+Closes #66
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v1.0.3 (2026-12-03)
 
 ### Bug Fixes
