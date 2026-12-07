@@ -1,3 +1,4 @@
+import sys
 from collections.abc import Generator
 from pathlib import Path
 
@@ -699,6 +700,27 @@ extern void foo();
         assert len(hammock.writer.variables) == 0
         assert len(hammock.writer.functions) == 0
 
+    @pytest.mark.skipif(sys.platform != "win32", reason="Windows paths ignore case")
+    def test_parse_skips_symbol_in_excluded_path_given_in_other_case(self) -> None:
+        """On Windows an exclude path shall match regardless of case."""
+        hammock = Hammock(symbols={"a_get_y2", "a_y1"}, cmd_args=["-Itests/data/mini_c_test/includes", "-x", "c"])
+        hammock.add_excludes(["TESTS/DATA/MINI_C_TEST/INCLUDES"])
+        hammock.parse(Path("tests/data/mini_c_test/b.c"))
+        assert hammock.done
+        assert len(hammock.writer.variables) == 0
+        assert len(hammock.writer.functions) == 0
+
+    def test_parse_excludes_whole_folders_only(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """An exclude path shall not match a sibling folder whose name starts with the same text."""
+        (tmp_path / "includes_extra").mkdir()
+        (tmp_path / "includes_extra" / "x.h").write_text("extern int x_u1;\n")
+        (tmp_path / "b.c").write_text('#include "x.h"\n')
+        monkeypatch.chdir(tmp_path)
+        hammock = Hammock(symbols={"x_u1"}, cmd_args=["-Iincludes_extra", "-x", "c"])
+        hammock.add_excludes(["includes"])
+        hammock.parse(Path("b.c"))
+        assert len(hammock.writer.variables) == 1
+
     def test_parse_makes_header_next_to_source_absolute(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """libclang reports a header next to a relative source as ./c.h, on Windows as .\\c.h; both shall become absolute."""
         (tmp_path / "c.h").write_text("extern int c_u1;\n")
@@ -717,6 +739,16 @@ extern void foo();
         hammock = Hammock(symbols={"rte_u1"}, cmd_args=["-I.", "-x", "c"])
         hammock.parse(Path("src/b.c"))
         assert hammock.writer.headers == [(tmp_path / "rte.h").as_posix()]
+
+    def test_parse_makes_header_next_to_source_in_subfolder_absolute(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """For src/b.c libclang reports src/s.h, on Windows src\\s.h, relative to the working directory; it shall become absolute."""
+        (tmp_path / "src").mkdir()
+        (tmp_path / "src" / "s.h").write_text("extern int s_u1;\n")
+        (tmp_path / "src" / "b.c").write_text('#include "s.h"\n')
+        monkeypatch.chdir(tmp_path)
+        hammock = Hammock(symbols={"s_u1"}, cmd_args=["-x", "c"])
+        hammock.parse(Path("src/b.c"))
+        assert hammock.writer.headers == [(tmp_path / "src" / "s.h").as_posix()]
 
 
 class TestConfigReader:
