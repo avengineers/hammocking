@@ -740,6 +740,16 @@ extern void foo();
         hammock.parse(Path("src/b.c"))
         assert hammock.writer.headers == [(tmp_path / "rte.h").as_posix()]
 
+    def test_parse_makes_header_next_to_source_in_subfolder_absolute(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """For src/b.c libclang reports src/s.h, on Windows src\\s.h, relative to the working directory; it shall become absolute."""
+        (tmp_path / "src").mkdir()
+        (tmp_path / "src" / "s.h").write_text("extern int s_u1;\n")
+        (tmp_path / "src" / "b.c").write_text('#include "s.h"\n')
+        monkeypatch.chdir(tmp_path)
+        hammock = Hammock(symbols={"s_u1"}, cmd_args=["-x", "c"])
+        hammock.parse(Path("src/b.c"))
+        assert hammock.writer.headers == [(tmp_path / "src" / "s.h").as_posix()]
+
 
 class TestConfigReader:
     def test_parses_ignore_symbols_outside_project_true(self, tmp_path: Path) -> None:
