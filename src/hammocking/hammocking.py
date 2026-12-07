@@ -415,8 +415,8 @@ class Hammock:
                     in_header = child.location.file.name != translation_unit.spelling
                     if in_header:
                         headerpath = posix_path(child.location.file.name)
-                        if headerpath.startswith("./"):
-                            # libclang writes ./ for the include folder ".", which is the working directory
+                        if not Path(headerpath).is_absolute():
+                            # libclang reports a header found through a relative include folder relative to the working directory
                             headerpath = Path(headerpath).absolute().as_posix()
                         self.writer.add_header(headerpath)
                         self.logger.info(f"Symbol {child.spelling} found in header file: {headerpath}")
