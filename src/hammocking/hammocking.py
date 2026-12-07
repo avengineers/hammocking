@@ -3,7 +3,7 @@
 import sys
 from dataclasses import dataclass, field
 from os import listdir
-from os.path import dirname
+from os.path import abspath, dirname, normcase
 
 from mashumaro import DataClassDictMixin
 
@@ -26,6 +26,11 @@ from py_app_dev.core.subprocess import SubprocessExecutor
 def posix_path(path: str) -> str:
     """Use forward slashes only; libclang on Windows joins include folder and file name with a backslash."""
     return path.replace("\\", "/")
+
+
+def normalised_path(path: str | Path) -> Path:
+    """Make a path absolute, with forward slashes and, on Windows, without case, so that two spellings of the same file compare equal."""
+    return Path(normcase(abspath(posix_path(str(path)))))
 
 
 @dataclass
@@ -353,12 +358,12 @@ class Hammock:
         self.symbols: set[str] = symbols
         self.cmd_args = cmd_args or []
         self.writer = MockupWriter(mockup_style, suffix)
-        self.exclude_paths: list[str] = []
+        self.exclude_paths: list[Path] = []
         self.project_root_dir = project_root_dir
         self.ignore_symbols_outside_project = ignore_symbols_outside_project
 
     def add_excludes(self, paths: Iterable[str]) -> None:
-        self.exclude_paths.extend(posix_path(path) for path in paths)
+        self.exclude_paths.extend(normalised_path(path) for path in paths)
 
     def read(self, sources: list[Path]) -> None:
         for source in sources:
@@ -402,7 +407,7 @@ class Hammock:
         self.logger.debug(f"Command arguments: {parseOpts['args']}")
         for child in self.iter_children(translation_unit.cursor):
             if child.spelling in self.symbols:
-                if any(posix_path(child.location.file.name).startswith(prefix) for prefix in self.exclude_paths):
+                if any(normalised_path(child.location.file.name).is_relative_to(folder) for folder in self.exclude_paths):
                     self.logger.info(f"Skipping symbol {child.spelling} due to exclude path: {child.location.file}")
                 elif self.ignore_symbols_outside_project and self.project_root_dir and self.project_root_dir.resolve() not in Path(child.location.file.name).resolve().parents:
                     self.logger.info(f"Skipping symbol {child.spelling} because it is not in the project: {child.location.file}")

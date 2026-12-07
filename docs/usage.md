@@ -29,7 +29,7 @@ Plus **one** of these (mutually exclusive):
 | `--style`, `-t` | `gmock` | Output style for generated mocks. See [Mock output styles](#mock-output-styles). |
 | `--suffix` | *(empty)* | Suffix added to generated filenames (e.g. `_mock` produces `mockup_mock.cc`). |
 | `--config` | *(none)* | Path to a project-level `hammocking.ini`. See [Configuration](#configuration). |
-| `--except` | `/usr/include` | Path prefixes to exclude from symbol search. Symbols found in headers under these paths are not mocked. |
+| `--except` | `/usr/include` | Folders to exclude from symbol search. Symbols found in headers in these folders or their subfolders are not mocked. A relative folder is taken from the working directory; on Windows, case is ignored. |
 | `--exclude` | *(none)* | Specific symbol names to skip, even if they appear as undefined. |
 | `--exclude-pattern` | *(from config)* | Regex pattern — matching symbols from `nm` output are skipped. |
 | `--include-pattern` | *(none)* | Regex pattern — only matching symbols are considered. Takes precedence over `--exclude-pattern`. |
