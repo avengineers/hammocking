@@ -1,6 +1,35 @@
 # CHANGELOG
 
 
+## v1.0.5 (2026-12-14)
+
+### Bug Fixes
+
+- Make every relative header path absolute
+  ([`aab79d9`](https://github.com/avengineers/hammocking/commit/aab79d961f255eb875cb0381075c2ae71ca4714f))
+
+For a source in a subfolder, such as src/b.c, libclang reports a header next to it as src/s.h
+  (src\s.h on Windows), relative to the working directory. Only paths starting with ./ were made
+  absolute, so the mockup got #include "src/s.h", which does not resolve from the mockup's folder.
+
+Make every relative header path absolute against the working directory.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- Match exclude paths by whole folder, ignoring case on Windows
+  ([`41f71f6`](https://github.com/avengineers/hammocking/commit/41f71f6dc0329a493f2302d77aef9b20aa233d96))
+
+The exclude_paths check compared raw strings by prefix. On Windows an exclude path written in
+  another case, such as C:/LLVM/include for c:/llvm/include/stdio.h, did not match. And
+  tests/includes also excluded tests/includes_extra/.
+
+Normalise both sides with a new normalised_path() helper (abspath and normcase) and match with
+  Path.is_relative_to, so only whole folders match. A relative exclude path is taken from the
+  working directory.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v1.0.4 (2026-12-04)
 
 ### Bug Fixes
