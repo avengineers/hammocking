@@ -1,6 +1,20 @@
 # CHANGELOG
 
 
+## v1.0.6 (2026-12-14)
+
+### Bug Fixes
+
+- Install docs dependencies into the Read the Docs environment
+  ([`a83eca6`](https://github.com/avengineers/hammocking/commit/a83eca60a723bc7bab298b7bd316e033a0dfe34c))
+
+uv sync ignores VIRTUAL_ENV and installed into .venv, so Sphinx in the Read the Docs virtualenv
+  could not import sphinx_needs. UV_PROJECT_ENVIRONMENT points uv at that virtualenv; --frozen keeps
+  uv.lock as committed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v1.0.5 (2026-12-14)
 
 ### Bug Fixes
