@@ -14,8 +14,8 @@ build:
             # Install uv
             - python -m pip install uv
         post_install:
-            # Install dependencies, reusing RTD virtualenv
-            - VIRTUAL_ENV=$READTHEDOCS_VIRTUALENV_PATH uv sync
+            # Install dependencies into the RTD virtualenv; uv ignores VIRTUAL_ENV
+            - UV_PROJECT_ENVIRONMENT=$READTHEDOCS_VIRTUALENV_PATH uv sync --frozen
 
 # Build documentation in the docs directory with Sphinx
 sphinx:
