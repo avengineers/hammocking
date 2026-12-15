@@ -4,8 +4,8 @@
   <a href="https://github.com/avengineers/hammocking/actions/workflows/ci.yml?query=branch%3Adevelop">
     <img src="https://img.shields.io/github/actions/workflow/status/avengineers/hammocking/ci.yml?branch=develop&label=CI&logo=github&style=flat-square" alt="CI Status" >
   </a>
-  <a href="https://hammocking.readthedocs.io">
-    <img src="https://img.shields.io/readthedocs/hammocking.svg?logo=read-the-docs&logoColor=fff&style=flat-square" alt="Documentation Status">
+  <a href="https://hammocking-on-avengineers.readthedocs.io">
+    <img src="https://img.shields.io/readthedocs/hammocking-on-avengineers.svg?logo=read-the-docs&logoColor=fff&style=flat-square" alt="Documentation Status">
   </a>
   <a href="https://codecov.io/gh/avengineers/hammocking">
     <img src="https://img.shields.io/codecov/c/github/avengineers/hammocking.svg?logo=codecov&logoColor=fff&style=flat-square" alt="Test coverage percentage">
@@ -152,6 +152,6 @@ uv sync
 
 ## Links
 
-- Documentation: https://hammocking.readthedocs.io
+- Documentation: https://hammocking-on-avengineers.readthedocs.io
 - PyPI: https://pypi.org/project/hammocking/
 - Issues: https://github.com/avengineers/hammocking/issues
