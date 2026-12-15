@@ -1,6 +1,19 @@
 # CHANGELOG
 
 
+## v1.0.8 (2026-12-15)
+
+### Bug Fixes
+
+- Point documentation links back to hammocking.readthedocs.io
+  ([`2530bae`](https://github.com/avengineers/hammocking/commit/2530bae7704495270022fde392fc0082da5f7a08))
+
+The Read the Docs project now uses the slug hammocking, so the badge and documentation links return
+  to their original address. This reverts commit 73ba96d.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v1.0.7 (2026-12-15)
 
 ### Bug Fixes
