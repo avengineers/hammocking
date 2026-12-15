@@ -1,6 +1,19 @@
 # CHANGELOG
 
 
+## v1.0.7 (2026-12-15)
+
+### Bug Fixes
+
+- Point documentation links to hammocking-on-avengineers
+  ([`73ba96d`](https://github.com/avengineers/hammocking/commit/73ba96dccacc9aa65190e78c3e82d302115cc022))
+
+The Read the Docs project is registered under the slug hammocking-on-avengineers, so the badge
+  showed "no finished builds" and the documentation links led to a 404.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v1.0.6 (2026-12-14)
 
 ### Bug Fixes
